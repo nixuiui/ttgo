@@ -30,8 +30,8 @@ services:
       context: .
       dockerfile: nginx/Dockerfile
     restart: unless-stopped
-    ports:
-      - "80:80"
+    expose:
+      - "80"
     volumes:
       - uploads:/opt/ttgo/uploads:ro
     depends_on:
