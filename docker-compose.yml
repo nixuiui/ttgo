@@ -10,8 +10,6 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
       LISTEN_ADDR: :8080
-      # Optional override. Left empty, the app auto-generates the at-rest secret
-      # key and persists it beside the DB on the db_data volume (survives rebuilds).
       TTGO_ENCRYPTION_KEY: ${TTGO_ENCRYPTION_KEY:-}
     volumes:
       - db_data:/data
@@ -24,6 +22,18 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    labels:
+      - traefik.enable=false
+      - dokploy.organization.id=hMDBvN3qc4vOzG83jQQ6X
+      - dokploy.project.id=eoYg3xaHiW8RDxf3BUX0v
+      - dokploy.project=Royal Ban
+      - dokploy.environment.id=JeggC7O9JsswYu-42M_dd
+      - dokploy.environment=production
+      - dokploy.application.id=LslNuvvC9aV5WhX7GNAZT
+      - dokploy.application=TTGO
+      - dokploy.service=backend
+    networks:
+      - default
 
   nginx:
     build:
@@ -42,7 +52,35 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.royal-ban-ttgo-r6qlac-17-web.rule=Host(`uat.veron-ecommerce.tech`)
+      - traefik.http.routers.royal-ban-ttgo-r6qlac-17-web.entrypoints=web
+      - traefik.http.services.royal-ban-ttgo-r6qlac-17-web.loadbalancer.server.port=80
+      - traefik.http.routers.royal-ban-ttgo-r6qlac-17-web.service=royal-ban-ttgo-r6qlac-17-web
+      - traefik.http.routers.royal-ban-ttgo-r6qlac-17-web.middlewares=redirect-to-https@file
+      - traefik.http.routers.royal-ban-ttgo-r6qlac-17-websecure.rule=Host(`uat.veron-ecommerce.tech`)
+      - traefik.http.routers.royal-ban-ttgo-r6qlac-17-websecure.entrypoints=websecure
+      - traefik.http.services.royal-ban-ttgo-r6qlac-17-websecure.loadbalancer.server.port=80
+      - traefik.http.routers.royal-ban-ttgo-r6qlac-17-websecure.service=royal-ban-ttgo-r6qlac-17-websecure
+      - traefik.http.routers.royal-ban-ttgo-r6qlac-17-websecure.tls.certresolver=letsencrypt
+      - dokploy.organization.id=hMDBvN3qc4vOzG83jQQ6X
+      - dokploy.project.id=eoYg3xaHiW8RDxf3BUX0v
+      - dokploy.project=Royal Ban
+      - dokploy.environment.id=JeggC7O9JsswYu-42M_dd
+      - dokploy.environment=production
+      - dokploy.application.id=LslNuvvC9aV5WhX7GNAZT
+      - dokploy.application=TTGO
+      - dokploy.service=nginx
+    networks:
+      - dokploy-network
+      - default
 
 volumes:
-  db_data:
-  uploads:
+  db_data: null
+  uploads: null
+
+networks:
+  dokploy-network:
+    external: true
